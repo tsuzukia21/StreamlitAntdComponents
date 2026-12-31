@@ -48,7 +48,7 @@ class CustomEncoder(json.JSONEncoder):
         return super().default(obj)
 
 
-def component(id, kw, default=None, key=None):
+def component(id, kw, default=None, key=None, on_change=None):
     # repair component session init value
     if key is not None and key not in st.session_state:
         st.session_state[key] = default
@@ -59,4 +59,10 @@ def component(id, kw, default=None, key=None):
         kw.update({"stValue": st_value})
     else:
         kw.update({"stValue": None})
-    return component_func(id=id, kw=json.loads(json.dumps(kw, cls=CustomEncoder)), default=default, key=key)
+    return component_func(
+        id=id,
+        kw=json.loads(json.dumps(kw, cls=CustomEncoder)),
+        default=default,
+        key=key,
+        on_change=on_change,
+    )

@@ -48,8 +48,8 @@ def menu(
     :param key: component unique identifier
     :return: selected menu label or index
     """
-    # register callback
-    register(key, on_change, args, kwargs)
+    # wrap callback for Streamlit's official on_change API
+    on_change = register(key, on_change, args, kwargs)
     # parse items
     items, kv = ParseItems(items, format_func).multi()
     # component params
@@ -57,4 +57,4 @@ def menu(
     # component default
     default = get_default(index, return_index, kv)
     # pass component id and params to frontend
-    return component(id=get_func_name(), kw=kw, default=default, key=key)
+    return component(id=get_func_name(), kw=kw, default=default, key=key, on_change=on_change)

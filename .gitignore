@@ -1,6 +1,9 @@
 .idea
 __pycache__/
 build/
+!streamlit_antd_components/frontend/build/
+!streamlit_antd_components/frontend/build/**
+streamlit_antd_components/frontend/build/**/*.map
 dist/
 venv*/
 .streamlit
