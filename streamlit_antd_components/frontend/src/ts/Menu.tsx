@@ -114,10 +114,9 @@ const AntdMenu = (props: MenuProp) => {
             Streamlit.setComponentValue(return_index ? Number(e.key) : kv[Number(e.key)]);
         }
     }
-    const onOpenChange: MenuProps['onOpenChange'] = (e) => {
-        const stValue = return_index ? Number(selectKey[0]) : kv[Number(selectKey[0])]
-        //set time to rerender
-        setTimeout(() => Streamlit.setComponentValue(stValue), 200)
+    const onOpenChange: MenuProps['onOpenChange'] = () => {
+        // Expand/collapse does not change the selected value; only resize the iframe.
+        setTimeout(() => Streamlit.setFrameHeight(), 200)
     }
 
     // antd menu component
