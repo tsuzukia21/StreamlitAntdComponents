@@ -8,7 +8,28 @@
 @Project  : StreamlitAntdComponents
 @Software : PyCharm
 """
+import hashlib
+import inspect
+import json
+
 from ..utils import *
+
+
+def _implicit_pagination_key(kw: dict) -> str:
+    """Stable key so an unkeyed remount can receive the current Streamlit value.
+
+    Passing the current page through ``stValue`` would change an unkeyed
+    component identity, because Streamlit hashes component arguments when no
+    key is set. A key derived from the call site keeps identity stable and lets
+    ``component()`` forward the stored page as ``stValue``.
+    """
+    # currentframe -> this helper -> pagination() -> caller
+    frame = inspect.currentframe().f_back.f_back
+    stable = {k: kw[k] for k in sorted(kw) if k != "stValue"}
+    digest = hashlib.sha1(
+        json.dumps(stable, sort_keys=True, default=str).encode()
+    ).hexdigest()[:10]
+    return f"_sac_pagination_{frame.f_code.co_filename}_{frame.f_lineno}_{digest}"
 
 
 def pagination(
@@ -56,4 +77,8 @@ def pagination(
     # wrap callback for Streamlit's official on_change API
     on_change = register(key, on_change, args, kwargs)
     # pass component id and params to frontend
-    return component(id=get_func_name(), kw=update_kw(locals()), default=index, key=key, on_change=on_change)
+    kw = update_kw(locals())
+    # Unkeyed widgets cannot receive a changing stValue without resetting.
+    # Bind a stable key so a remount restores the stored page.
+    widget_key = key if key is not None else _implicit_pagination_key(kw)
+    return component(id=get_func_name(), kw=kw, default=index, key=widget_key, on_change=on_change)

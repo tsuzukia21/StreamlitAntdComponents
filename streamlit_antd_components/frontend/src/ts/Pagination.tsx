@@ -44,7 +44,10 @@ const AntdPagination = (props: PaginationProp) => {
     const primaryLightColor = RgbaColor(primaryColor)
     const textColor = GetColor('--text-color')
 
-    const [current, setCurrent] = useState(index);
+    // Remounts (dialog reopen, iframe recreate) must start from the current
+    // Streamlit value. `index` is only the original default.
+    const mountedCurrent = props['stValue'] != null ? props['stValue'] : index;
+    const [current, setCurrent] = useState(mountedCurrent);
 
     // component height
     useEffect(() => Streamlit.setFrameHeight())
@@ -142,7 +145,7 @@ const AntdPagination = (props: PaginationProp) => {
                 <Pagination
                     current={current}
                     showQuickJumper={jump}
-                    defaultCurrent={index}
+                    defaultCurrent={mountedCurrent}
                     defaultPageSize={page_size}
                     simple={simple}
                     disabled={disabled}
