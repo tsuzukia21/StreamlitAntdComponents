@@ -72,7 +72,8 @@ const AntdCascader = (props: CascaderProp) => {
     //callback
     const onChange = (value: any) => {
         let v = value === undefined ? [] : value
-        let flatten_value = Array.from(new Set(v.flat())).sort()
+        // Keep the selected path order. Deduplicate without alphabetical sort.
+        let flatten_value = Array.from(new Set(v.flat()))
         const st = flatten_value.map((x: any) => return_index ? x : kv[x])
         Streamlit.setComponentValue(st)
     }
