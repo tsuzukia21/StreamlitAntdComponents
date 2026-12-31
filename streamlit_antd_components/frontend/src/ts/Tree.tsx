@@ -1,5 +1,5 @@
 import {Streamlit} from "streamlit-component-lib";
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import type {TreeProps} from 'antd/es/tree';
 import {Tree, ConfigProvider} from 'antd';
 import {CaretDownFilled} from '@ant-design/icons';
@@ -53,9 +53,20 @@ const AntdTree = (props: TreeProp) => {
 
     //state
     const [value, setValue] = useState(dsk)
+    const rootRef = useRef<HTMLDivElement>(null)
 
-    // component height
-    useEffect(() => Streamlit.setFrameHeight())
+    // Keep the Streamlit iframe in sync when the tree expands, collapses, or otherwise changes height.
+    useEffect(() => {
+        const syncHeight = () => Streamlit.setFrameHeight()
+        syncHeight()
+        const target = rootRef.current
+        if (!target || typeof ResizeObserver === "undefined") {
+            return
+        }
+        const observer = new ResizeObserver(syncHeight)
+        observer.observe(target)
+        return () => observer.disconnect()
+    }, [])
 
     const textStyle = `
     span.ant-tree-node-content-wrapper.ant-tree-node-selected {
@@ -77,6 +88,7 @@ const AntdTree = (props: TreeProp) => {
     //callback
     const onExpand: TreeProps['onExpand'] = (e) => {
         Streamlit.setComponentValue(value.map((x: any) => return_index ? x : kv[x]));
+        Streamlit.setFrameHeight()
     };
     const onSelect: TreeProps['onSelect'] = (selectedKeys_, info) => {
         setValue(selectedKeys_)
@@ -91,56 +103,58 @@ const AntdTree = (props: TreeProp) => {
     }
 
     return (
-        <ConfigProvider
-            theme={{
-                components: {
-                    Tree: {
-                        colorPrimary: primaryColor,
-                        colorPrimaryHover: primaryColor,
-                        colorBgContainer: 'transform',
-                        colorText: 'var(--text-color)',
-                        colorTextDisabled: RgbaColor(textColor, 0.5),
-                        controlItemBgHover: RgbaColor(textColor),
-                        controlItemBgActive: primaryLightColor,
-                        controlInteractiveSize: getSize(size) + 2,
-                        fontSize: getSize(size),
-                        fontFamily: 'var(--font)',
-                        colorBorder: RgbaColor(textColor, 0.4),
+        <div ref={rootRef}>
+            <ConfigProvider
+                theme={{
+                    components: {
+                        Tree: {
+                            colorPrimary: primaryColor,
+                            colorPrimaryHover: primaryColor,
+                            colorBgContainer: 'transform',
+                            colorText: 'var(--text-color)',
+                            colorTextDisabled: RgbaColor(textColor, 0.5),
+                            controlItemBgHover: RgbaColor(textColor),
+                            controlItemBgActive: primaryLightColor,
+                            controlInteractiveSize: getSize(size) + 2,
+                            fontSize: getSize(size),
+                            fontFamily: 'var(--font)',
+                            colorBorder: RgbaColor(textColor, 0.4),
+                        },
                     },
-                },
-            }}
-        >
-            <LabelWrap
-                label={label}
-                desc={description}
-                size={size}
-                align={align}
-                children={
-                    <Tree
-                        onSelect={onSelect}
-                        onCheck={onCheck}
-                        onExpand={onExpand}
-                        selectedKeys={value}
-                        checkedKeys={value}
-                        defaultSelectedKeys={dsk}
-                        defaultCheckedKeys={dsk}
-                        defaultExpandedKeys={dok}
-                        treeData={items}
-                        showLine={showLine}
-                        checkable={checkable}
-                        selectable={!checkable}
-                        height={height}
-                        checkStrictly={checkStrictly}
-                        switcherIcon={<CaretDownFilled/>}
-                        blockNode={true}
-                        virtual={false}
-                        style={{
-                            whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', width: width
-                        }}
-                    />
-                }
-            />
-        </ConfigProvider>
+                }}
+            >
+                <LabelWrap
+                    label={label}
+                    desc={description}
+                    size={size}
+                    align={align}
+                    children={
+                        <Tree
+                            onSelect={onSelect}
+                            onCheck={onCheck}
+                            onExpand={onExpand}
+                            selectedKeys={value}
+                            checkedKeys={value}
+                            defaultSelectedKeys={dsk}
+                            defaultCheckedKeys={dsk}
+                            defaultExpandedKeys={dok}
+                            treeData={items}
+                            showLine={showLine}
+                            checkable={checkable}
+                            selectable={!checkable}
+                            height={height}
+                            checkStrictly={checkStrictly}
+                            switcherIcon={<CaretDownFilled/>}
+                            blockNode={true}
+                            virtual={false}
+                            style={{
+                                whiteSpace: 'nowrap', overflowX: 'auto', overflowY: 'hidden', width: width
+                            }}
+                        />
+                    }
+                />
+            </ConfigProvider>
+        </div>
     );
 };
 
