@@ -30,6 +30,9 @@ def tabs(
 ) -> Union[str, int]:
     """antd design tabs  https://ant.design/components/tabs
 
+    Inside ``st.form``, switching tabs does not rerun the script until submit,
+    so Python-side branching on the returned tab does not update until submit.
+
     :param items: tabs data
     :param index: default selected tab index
     :param format_func: label formatter function,receive str and return str
