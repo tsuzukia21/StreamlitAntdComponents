@@ -23,8 +23,9 @@ setuptools.setup(
     url="https://github.com/nicedouble/StreamlitAntdComponents",
     packages=setuptools.find_packages(),
     include_package_data=True,
-    python_requires=">=3.8",
+    license="MIT",
+    python_requires=">=3.11",
     install_requires=[
-        "streamlit >= 1.12.0",
+        "streamlit >= 1.36",
     ],
 )
