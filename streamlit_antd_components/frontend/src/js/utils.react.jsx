@@ -106,6 +106,13 @@ const insertScrollbarStyle = () => {
     insertStyle('sac.scrollbar', style)
 }
 
+const ROOT_COLOR_FALLBACK = {
+    '--primary-color': '#ff4b4b',
+    '--background-color': '#ffffff',
+    '--secondary-background-color': '#f0f2f6',
+    '--text-color': '#31333f',
+}
+
 const getRootColor = (varColor) => {
     const getColorComponents = (color) => {
         // Handle hexadecimal color format
@@ -130,13 +137,16 @@ const getRootColor = (varColor) => {
         // Handle other color formats or invalid colors
         return null;
     };
-    const color = getComputedStyle(document.documentElement).getPropertyValue(varColor).trim();
-    const colorComponents = getColorComponents(color)
+    const rawColor = getComputedStyle(document.documentElement).getPropertyValue(varColor);
+    const color = (rawColor || '').trim();
+    const colorComponents = color ? getColorComponents(color) : null
     if (colorComponents) {
         const [r, g, b] = colorComponents
         return `rgb(${r},${g},${b})`
+    } else if (color) {
+        return color
     } else {
-        return null
+        return ROOT_COLOR_FALLBACK[varColor] || '#31333f'
     }
 }
 
