@@ -86,8 +86,8 @@ const AntdTree = (props: TreeProp) => {
     insertStyle(`sac.tree.style`, textStyle)
 
     //callback
-    const onExpand: TreeProps['onExpand'] = (e) => {
-        Streamlit.setComponentValue(value.map((x: any) => return_index ? x : kv[x]));
+    const onExpand: TreeProps['onExpand'] = () => {
+        // Expand/collapse does not change the selected value; only resize the iframe.
         Streamlit.setFrameHeight()
     };
     const onSelect: TreeProps['onSelect'] = (selectedKeys_, info) => {
