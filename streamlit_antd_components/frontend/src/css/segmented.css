@@ -19,3 +19,11 @@
 .mantine-SegmentedControl-label[data-disabled="true"]>a{
     color: #adb5bd !important;
 }
+
+/* Mantine 6 paints the active control white when prefers-reduced-motion is
+   reduce, covering the indicator. Keep the control transparent so the
+   selected indicator stays visible and the white active label remains readable. */
+.mantine-SegmentedControl-controlActive{
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
