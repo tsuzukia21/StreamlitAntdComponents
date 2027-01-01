@@ -30,6 +30,7 @@ const strToNode = (obj, size) => {
                 </div>
             </div>
         }
+        delete obj_copy.icon
         return obj_copy
     })
 }
