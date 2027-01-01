@@ -27,6 +27,7 @@ def transfer(
         reload: Union[bool, str] = False,
         width: int = None,
         height: int = None,
+        listStyle: Dict[str, Any] = None,
         use_container_width=False,
         return_index=False,
         on_change: Callable = None,
@@ -51,6 +52,7 @@ def transfer(
     :param reload: reload button,set str to rename button label
     :param width: width in px
     :param height: height in px
+    :param listStyle: custom style for the transfer list, e.g. {'color': 'white', 'background': 'black'}
     :param use_container_width: makes the transfer stretch its width to match the parent container
     :param return_index: return item index
     :param on_change: item change callback

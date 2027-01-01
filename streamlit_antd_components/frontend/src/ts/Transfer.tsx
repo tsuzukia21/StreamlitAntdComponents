@@ -23,6 +23,7 @@ interface TransferProp {
     disabled: boolean
     width: number
     height: number
+    listStyle: any
     use_container_width: boolean
     return_index: boolean;
     kv: any;
@@ -45,6 +46,7 @@ const AntdTransfer = (props: TransferProp) => {
     const disabled = props['disabled']
     const width = props['width']
     const height = props['height']
+    const customListStyle = props['listStyle']
     const grow = props['use_container_width']
     const return_index = props['return_index']
     const kv = props['kv']
@@ -106,6 +108,15 @@ const AntdTransfer = (props: TransferProp) => {
     }
     `
     insertStyle('sac.transfer.style', textStyle)
+
+    const defaultListStyle = {
+        width: grow ? '100%' : width,
+        height: height,
+        minHeight: 200 + (search ? 60 : 0) + (reload ? 40 : 0)
+    }
+    const listStyle = customListStyle == null
+        ? defaultListStyle
+        : {...defaultListStyle, ...customListStyle}
 
     return (
         <ConfigProvider
@@ -183,11 +194,7 @@ const AntdTransfer = (props: TransferProp) => {
                         pagination={pagination}
                         oneWay={oneway}
                         disabled={disabled}
-                        listStyle={{
-                            width: grow ? '100%' : width,
-                            height: height,
-                            minHeight: 200 + (search ? 60 : 0) + (reload ? 40 : 0)
-                        }}
+                        listStyle={listStyle}
                         footer={typeof (reload) == 'string' || String(reload) === 'true' ? renderFooter : undefined}
                     />
                 }
