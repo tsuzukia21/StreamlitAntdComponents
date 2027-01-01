@@ -46,6 +46,11 @@ const AntdSegmented = (props: SegmentedProp) => {
     const return_index = props['return_index']
     const kv = props['kv']
     const primaryColor = GetColor(color == null ? '--primary-color' : color)
+    // Horizontal segments stay centered. Vertical + full width makes each
+    // item a wide bar, so honor align for the label contents (Issue #50).
+    const labelJustify = direction === 'vertical'
+        ? (align === 'end' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start')
+        : 'center'
 
     // component height
     useEffect(() => Streamlit.setFrameHeight())
@@ -103,7 +108,7 @@ const AntdSegmented = (props: SegmentedProp) => {
                     },
                     label: {
                         fontSize: typeof (size) == 'number' ? size : undefined,
-                        display: "flex", alignItems: 'center', justifyContent: 'center',
+                        display: "flex", alignItems: 'center', justifyContent: labelJustify,
                         color: 'var(--text-color)',
                         marginBottom: 0,
                         '&:hover': {
